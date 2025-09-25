@@ -1,4 +1,4 @@
-﻿var environmentName = "Development";
+﻿var environmentName = "BetPortal.Development";
 
 EfDbTool.DbControl.Run(environmentName);
 
