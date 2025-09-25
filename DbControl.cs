@@ -4,6 +4,9 @@ namespace EfDbTool
 {
     internal class DbControl
     {
+        public const string ConfigDbModelDirectory = "DbModelDirectory";
+        public const string ConfigDbDevelopConnectionString = "DevelopDbConnectionString";
+
         private const string ConsoleInfoPrefix = "[INFO]";
         private const string ConsoleErrorPrefix = "[ERROR]";
         private const string ConsoleConfirmationPrefix = "[CONFIRMATION]";
@@ -11,6 +14,8 @@ namespace EfDbTool
         private const ConsoleKey MigrationKey = ConsoleKey.M;
         private const ConsoleKey UpdateKey = ConsoleKey.U;
         private const ConsoleKey ExitKey = ConsoleKey.E;
+
+        private const string ConfigMigrationFileName = "MigrationFieName";
 
         private static Configuration? _config = null;
 
@@ -21,19 +26,33 @@ namespace EfDbTool
             Confirmation,
         }
 
+        public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
+
+        public static string? DevelopDbConnectionString => GetConnectionString(ConfigDbDevelopConnectionString);
+
+        public static string? DbModelDirectory => GetConnectionString(ConfigDbModelDirectory);
+
         public static void DisplayConsoleMsg(string consoleMsg, ConsoleMessageType consoleMessageType)
         {
             if (consoleMessageType == ConsoleMessageType.Error)
             {
-                Console.WriteLine($"{DbControl.ConsoleErrorPrefix} {consoleMsg}");
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.Write($"{ConsoleErrorPrefix}");
+                Console.ResetColor();
+                Console.WriteLine($" {consoleMsg}");
             }
             else if (consoleMessageType == ConsoleMessageType.Confirmation)
             {
-                Console.WriteLine($"{DbControl.ConsoleConfirmationPrefix} {consoleMsg}");
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.Write($"{ConsoleConfirmationPrefix}");
+                Console.ResetColor();
+                Console.WriteLine($" {consoleMsg}");
             }
             else
             {
-                Console.WriteLine($"{DbControl.ConsoleInfoPrefix} {consoleMsg}");
+                Console.ResetColor();
+                Console.Write($"{ConsoleInfoPrefix}");
+                Console.WriteLine($" {consoleMsg}");
             }
         }
 
@@ -45,7 +64,7 @@ namespace EfDbTool
             switch (selectedItemKey)
             {
                 case "M":
-                    ////Migration.Run(_config, isSilentMode);
+                    DbMigration.CreateMigrations(isSilentMode);
                     break;
                 case "U":
                     ////Update.Run(_config, isSilentMode);
@@ -117,6 +136,37 @@ namespace EfDbTool
             return options.ElementAt(selectedIndex).Key;
         }
 
+        public static bool Confirmation(string confirmationMessage)
+        {
+            DisplayConsoleMsg(confirmationMessage, ConsoleMessageType.Confirmation);
+            string? input;
+
+            if (Console.IsInputRedirected)
+            {
+                input = Console.ReadLine();
+                if (string.IsNullOrEmpty(input)) {
+                    Console.WriteLine("No input received. Defaulting to 'n'.");
+                    return false;
+                }
+            } else {
+                input = Console.ReadLine();
+            }
+
+            input = input?.Trim().ToLower();
+            while (input != "y" && input != "n") {
+                Console.WriteLine("Please enter 'y' or 'n'");
+                input = Console.ReadLine()?.Trim().ToLower();
+            }
+
+            return input == "y";
+        }
+
+        public static void HandleError(Exception ex)
+        {
+            DisplayConsoleMsg($"An Error Occurred: {ex.ToString()}", ConsoleMessageType.Error);
+            Environment.Exit(0);
+        }
+
         private static Configuration GetConfigFile(string environmentName)
         {
             var configFile = $"App.{environmentName}.config";
@@ -125,6 +175,30 @@ namespace EfDbTool
             var config = ConfigurationManager.OpenMappedExeConfiguration(map, ConfigurationUserLevel.None);
 
             return config;
+        }
+
+        private static string? GetAppConfigValue(string key)
+        {
+            if (_config == null)
+            {
+                return null;
+            }
+
+            return _config.AppSettings.Settings[key]?.Value;
+        }
+
+        private static string? GetConnectionString(string strKey)
+        {
+            if (_config == null)
+            {
+                return null;
+            }
+
+            if (_config.ConnectionStrings.ConnectionStrings[strKey] == null) {
+                return null;
+            }
+
+            return _config.ConnectionStrings.ConnectionStrings[strKey].ConnectionString;
         }
     }
 }
