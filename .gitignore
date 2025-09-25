@@ -359,3 +359,4 @@ healthchecksdb
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 obj/
+App.BetPortal.Development.config
