@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EfDbTool", "EfDbTool.csproj", "{895D784E-BF62-D8F6-AA88-A993A03A1CD0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{895D784E-BF62-D8F6-AA88-A993A03A1CD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{895D784E-BF62-D8F6-AA88-A993A03A1CD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{895D784E-BF62-D8F6-AA88-A993A03A1CD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{895D784E-BF62-D8F6-AA88-A993A03A1CD0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {40C3A737-FCB6-469C-9E89-A69C7797DFDF}
+	EndGlobalSection
+EndGlobal
