@@ -6,18 +6,19 @@ namespace EfDbTool {
         public static bool CreateMigrations(bool isSilentMode) {
             bool isOk = true;
 
-            if (!string.IsNullOrEmpty(DevelopDbConnectionString)) {
+            if (!string.IsNullOrEmpty(TargetDbConnectionString)) {
                 DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
 
-                isOk = CreateMigration(ConfigDbModelDirectory, isSilentMode);
-                if (!isOk) {
+                isOk = CreateMigration(DbModelDirectory, isSilentMode);
+                if (!isOk)
+                {
                     DisplayConsoleMsg("MsSQL migration was not created. En error occurred!!!", ConsoleMessageType.Error);
                     return false;
                 }
             }
             else
             {
-                HandleError(new Exception($"{ConfigDbDevelopConnectionString} was not found"));
+                HandleError(new Exception($"{ConfigTargetDbConnectionString} was not found"));
             }
 
                 /*if (!string.IsNullOrEmpty(DbControl.TargetMsSqlConnectionString)) {
@@ -54,7 +55,7 @@ namespace EfDbTool {
         private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode) {
             try
             {
-                string migrationFileName = $"{DbControl.MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
+                string migrationFileName = $"{MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
                 ////string? connectionStringSourceMsSqlWithQuotation = DbControl.GetConnectionStringWithQuotation(DbControl.SourceMsSqlConnectionString);
                 string command = $"ef migrations add {migrationFileName}";
                 string arguments = string.Empty; // $"--verbose";

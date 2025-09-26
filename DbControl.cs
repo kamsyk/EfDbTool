@@ -4,8 +4,9 @@ namespace EfDbTool
 {
     internal class DbControl
     {
-        public const string ConfigDbModelDirectory = "DbModelDirectory";
-        public const string ConfigDbDevelopConnectionString = "DevelopDbConnectionString";
+        public const string ConfigTargetDbConnectionString = "TargetDbConnectionString";
+
+        private const string ConfigDbModelDirectory = "DbModelDirectory";
 
         private const string ConsoleInfoPrefix = "[INFO]";
         private const string ConsoleErrorPrefix = "[ERROR]";
@@ -18,6 +19,7 @@ namespace EfDbTool
         private const string ConfigMigrationFileName = "MigrationFieName";
 
         private static Configuration? _config = null;
+        private static Configuration? _parentConfig = null;
 
         public enum ConsoleMessageType
         {
@@ -28,9 +30,9 @@ namespace EfDbTool
 
         public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
 
-        public static string? DevelopDbConnectionString => GetConnectionString(ConfigDbDevelopConnectionString);
+        public static string? DbModelDirectory => GetAppConfigValue(ConfigDbModelDirectory);
 
-        public static string? DbModelDirectory => GetConnectionString(ConfigDbModelDirectory);
+        public static string? TargetDbConnectionString => GetConnectionString(ConfigTargetDbConnectionString);
 
         public static void DisplayConsoleMsg(string consoleMsg, ConsoleMessageType consoleMessageType)
         {
@@ -56,9 +58,15 @@ namespace EfDbTool
             }
         }
 
-        public static void Run(string environmentName, bool isSilentMode = false)
+        public static void Run(string environmentName, string? parentEnvironmentName = null, bool isSilentMode = false)
         {
             _config = GetConfigFile(environmentName);
+
+            if (!string.IsNullOrEmpty(parentEnvironmentName))
+            {
+                _parentConfig = GetConfigFile(parentEnvironmentName);
+            }
+
             var selectedItemKey = ShowMenu(environmentName);
 
             switch (selectedItemKey)
@@ -184,7 +192,13 @@ namespace EfDbTool
                 return null;
             }
 
-            return _config.AppSettings.Settings[key]?.Value;
+            var value = _config.AppSettings.Settings[key]?.Value;
+            if (string.IsNullOrEmpty(value) && _parentConfig != null)
+            {
+                value = _parentConfig.AppSettings.Settings[key]?.Value;
+            }
+
+            return value;
         }
 
         private static string? GetConnectionString(string strKey)
