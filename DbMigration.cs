@@ -1,62 +1,22 @@
 ﻿using System.Diagnostics;
 using static EfDbTool.DbControl;
 
-namespace EfDbTool {
-    internal class DbMigration {
-        public static bool CreateMigrations(bool isSilentMode) {
-            bool isOk = true;
+namespace EfDbTool
+{
+    internal class DbMigration
+    {
+        public static bool CreateMigrations(bool isSilentMode)
+        {
+            DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
 
-            if (!string.IsNullOrEmpty(TargetDbConnectionString)) {
-                DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
-
-                isOk = CreateMigration(DbModelDirectory, isSilentMode);
-                if (!isOk)
-                {
-                    DisplayConsoleMsg("MsSQL migration was not created. En error occurred!!!", ConsoleMessageType.Error);
-                    return false;
-                }
-            }
-            else
-            {
-                HandleError(new Exception($"{ConfigTargetDbConnectionString} was not found"));
-            }
-
-                /*if (!string.IsNullOrEmpty(DbControl.TargetMsSqlConnectionString)) {
-                    DbControl.DisplayConsoleMsg("Create Migrations for MsSql ...", ConsoleMessageType.Info);
-
-                    isOk = CreateMigration("DbUpdateMsSql", isSilentMode);
-                    if (!isOk) {
-                        DbControl.DisplayConsoleMsg("MsSQL migration was not created. En error occurred!!!", ConsoleMessageType.Error);
-                        return false;
-                    }
-                }
-
-                if (!String.IsNullOrEmpty(DbControl.TargetMySqlConnectionString)) {
-                    DbControl.DisplayConsoleMsg("Create Migrations for MySql ...", ConsoleMessageType.Info);
-                    isOk = CreateMigration("DbUpdateMySql", isSilentMode);
-                    if (!isOk) {
-                        DbControl.DisplayConsoleMsg("MySQL migration was not created. En error occurred!!!", ConsoleMessageType.Error);
-                        return false;
-                    }
-                }
-
-                if (!String.IsNullOrEmpty(DbControl.TargetOracleConnectionString)) {
-                    DbControl.DisplayConsoleMsg("Create Migrations for Oracle ...", ConsoleMessageType.Info);
-                    isOk = CreateMigration(DbControl.ORACLE_FOLDER_NAME, isSilentMode);
-                    if (!isOk) {
-                        DbControl.DisplayConsoleMsg("Oracle migration was not created. En error occurred!!!", ConsoleMessageType.Error);
-                        return false;
-                    }
-                }*/
-
-                return true;
+            return  CreateMigration(DbModelDirectory, isSilentMode);
         }
 
-        private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode) {
+        private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode)
+        {
             try
             {
                 string migrationFileName = $"{MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
-                ////string? connectionStringSourceMsSqlWithQuotation = DbControl.GetConnectionStringWithQuotation(DbControl.SourceMsSqlConnectionString);
                 string command = $"ef migrations add {migrationFileName}";
                 string arguments = string.Empty; // $"--verbose";
 
@@ -72,23 +32,26 @@ namespace EfDbTool {
                     WorkingDirectory = projectDirectoryPath,
                 };
 
-                DbControl.DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
-                DbControl.DisplayConsoleMsg($"Running command: {psi.FileName} {psi.Arguments}", ConsoleMessageType.Info);
+                DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
+                DisplayConsoleMsg($"Running command: {psi.FileName} {psi.Arguments}", ConsoleMessageType.Info);
 
                 // Start the process
-                using (Process process = new Process()) {
+                using (Process process = new Process())
+                {
                     process.StartInfo = psi;
                     process.OutputDataReceived += (sender, e) =>
                     {
-                        if (!string.IsNullOrEmpty(e.Data)) {
-                            Console.WriteLine($"[OUTPUT] {e.Data}");
+                        if (!string.IsNullOrEmpty(e.Data))
+                        {
+                            DisplayConsoleMsg(e.Data, ConsoleMessageType.Output);
                         }
                     };
 
                     process.ErrorDataReceived += (sender, e) =>
                     {
-                        if (!string.IsNullOrEmpty(e.Data)) {
-                            Console.WriteLine($"[ERROR] {e.Data}");
+                        if (!string.IsNullOrEmpty(e.Data))
+                        {
+                            HandleError(new Exception($"[ERROR] {e.Data}"));
                         }
                     };
 
@@ -101,8 +64,10 @@ namespace EfDbTool {
                     process.WaitForExit();
 
                     // Output exit code
-                    if (process.ExitCode == 0) {
-                        if (projectDirectoryPath != null) {
+                    if (process.ExitCode == 0)
+                    {
+                        if (projectDirectoryPath != null)
+                        {
                             string strMigrationName = migrationFileName;
                             string migrationFolder = Path.Combine(projectDirectoryPath, "Migrations");
                             CheckMigrationFile(strMigrationName, migrationFolder, isSilentMode);
@@ -110,17 +75,22 @@ namespace EfDbTool {
                         }
                     }
                 }
+
                 return false;
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 DbControl.HandleError(ex);
                 return false;
             }
         }
 
-        private static void CheckMigrationFile(string strMigrationName, string outputFolder, bool isSilentMode) {
+        private static void CheckMigrationFile(string strMigrationName, string outputFolder, bool isSilentMode)
+        {
             var files = Directory.GetFiles(outputFolder);
             string? migrationFilePath = null;
-            foreach (var file in files) {
+            foreach (var file in files)
+            {
                 if (file.Contains(strMigrationName))
                 {
                     migrationFilePath = file;
@@ -128,7 +98,8 @@ namespace EfDbTool {
                 }
             }
 
-            if (migrationFilePath == null) {
+            if (migrationFilePath == null)
+            {
                 return;
             }
 
@@ -148,20 +119,36 @@ namespace EfDbTool {
             string downContent = fileContent.Substring(iStartPos + 1, iEndPos - iStartPos - 1).Replace(Environment.NewLine, string.Empty).Trim();
             bool isDownBlank = upContent.Length == 0;
 
-            if (isUpBlank && isDownBlank) {
+            if (isUpBlank && isDownBlank)
+            {
                 bool isDeleteBlankMigration = isSilentMode;
-                if (!isDeleteBlankMigration) {
-                    Console.WriteLine();
-                    isDeleteBlankMigration = Confirmation("DB Migration {strMigrationName} is blank and does not contain any DB Changes. Would you like to remove it? ( y/n )");
+                if (!isDeleteBlankMigration)
+                {
+                    string strMsg = "DB Migration {strMigrationName} is blank and does not contain any DB Changes. Would you like to remove it? ( y/n )";
+                    Dictionary<string, string> optionw = new Dictionary<string, string>
+                    {
+                        { YesKey.ToString(), "Yes" },
+                        { NoKey.ToString(), "No" },
+                    };
+                    var result = ShowMenu(strMsg, optionw);
+
+                    isDeleteBlankMigration = result == YesKey.ToString();
+
+                    //Console.WriteLine();
+                    //isDeleteBlankMigration = Confirmation("DB Migration {strMigrationName} is blank and does not contain any DB Changes. Would you like to remove it? ( y/n )");
                 }
-                if (isDeleteBlankMigration) {
-                    foreach (var file in files) {
-                        if (file.Contains(strMigrationName)) {
+
+                if (isDeleteBlankMigration)
+                {
+                    foreach (var file in files)
+                    {
+                        if (file.Contains(strMigrationName))
+                        {
                             File.Delete(file);
                         }
                     }
-                    Console.WriteLine();
-                    Console.WriteLine($"{migrationFilePath} was deleted.");
+
+                    DisplayConsoleMsg($"{migrationFilePath} was deleted.", ConsoleMessageType.Info);
                 }
             }
         }
