@@ -26,7 +26,7 @@ namespace EfDbTool
                     RedirectStandardError = true,
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    WorkingDirectory = "D:\\Develop\\CSharpProjects\\BetPortal\\BetPortalWebApi",
+                    WorkingDirectory = "D:\\Develop\\CSharpProjects\\BetPortal\\MsSqlServerMigrationUpdate",
                 };
 
                 DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);

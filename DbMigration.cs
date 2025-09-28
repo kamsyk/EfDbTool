@@ -18,7 +18,7 @@ namespace EfDbTool
             {
                 string migrationFileName = $"{MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
                 string command = $"ef migrations add {migrationFileName}";
-                string arguments = string.Empty; // $"--verbose";
+                string arguments = "--output-dir D:\\Develop\\CSharpProjects\\BetPortal\\MsSqlServerMigrationUpdate\\Migrations"; // $"--verbose";
 
                 // Create process start info
                 ProcessStartInfo psi = new ProcessStartInfo
