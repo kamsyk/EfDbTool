@@ -15,7 +15,7 @@ namespace EfDbTool
                 }
 
                 string command = $"ef database update";
-                string arguments = $"--connection {updateDbMsSqlConnectionString}";
+                string arguments = string.Empty; // $"--connection {updateDbMsSqlConnectionString}";
 
                 // Create process start info
                 ProcessStartInfo psi = new ProcessStartInfo
@@ -26,6 +26,7 @@ namespace EfDbTool
                     RedirectStandardError = true,
                     UseShellExecute = false,
                     CreateNoWindow = true,
+                    WorkingDirectory = "D:\\Develop\\CSharpProjects\\BetPortal\\BetPortalWebApi",
                 };
 
                 DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
