@@ -90,7 +90,7 @@ namespace EfDbTool
             DisplayConsoleMsg(welcomeMessage, ConsoleMessageType.Info);
 
             var prompt = "Select action";
-            var selectedItemKey = ShowMenu(prompt, options);
+            var selectedItemKey = ConsoleMenu.ShowMenu(prompt, options);
 
             switch (selectedItemKey)
             {
@@ -218,99 +218,6 @@ namespace EfDbTool
             return options.ElementAt(selectedIndex).Key;
         }*/
 
-        public static string ShowMenu(string prompt, Dictionary<string, string> options)
-        {
-            int selectedIndex = 0;
-            int previousSelectedIndex = -1;
-            ConsoleKey keyPressed;
-
-            Console.CursorVisible = false;
-
-            Console.WriteLine();
-
-            // Initial display
-            DisplayConsoleMsg(prompt, ConsoleMessageType.Confirmation);
-            Console.WriteLine("Use ↑↓ arrow keys to navigate and Enter to select or press key");
-            ////Console.WriteLine();
-
-            int menuStartRow = Console.CursorTop;
-
-            // Display all options initially
-            for (int i = 0; i < options.Count; i++)
-            {
-                DrawMenuItem(i, options.ElementAt(i).Value, i == selectedIndex);
-            }
-
-            ////Console.WriteLine();
-            ////Console.WriteLine("Use ↑↓ arrow keys to navigate and Enter to select");
-
-            do
-            {
-                ConsoleKeyInfo keyInfo = Console.ReadKey(true);
-                keyPressed = keyInfo.Key;
-
-                previousSelectedIndex = selectedIndex;
-
-                // Handle navigation
-                switch (keyPressed)
-                {
-                    case ConsoleKey.UpArrow:
-                        selectedIndex = selectedIndex == 0 ? options.Count - 1 : selectedIndex - 1;
-                        break;
-
-                    case ConsoleKey.DownArrow:
-                        selectedIndex = selectedIndex == options.Count - 1 ? 0 : selectedIndex + 1;
-                        break;
-
-                    case ConsoleKey.Enter:
-                        break; // Exit loop
-
-                    default:
-                        continue; // Ignore other keys
-                }
-
-                // Only redraw if selection changed
-                if (previousSelectedIndex != selectedIndex && keyPressed != ConsoleKey.Enter)
-                {
-                    // Redraw the previously selected item (unselected)
-                    Console.SetCursorPosition(0, menuStartRow + previousSelectedIndex);
-                    DrawMenuItem(previousSelectedIndex, options.ElementAt(previousSelectedIndex).Value, false);
-
-                    // Redraw the newly selected item (selected)
-                    Console.SetCursorPosition(0, menuStartRow + selectedIndex);
-                    DrawMenuItem(selectedIndex, options.ElementAt(selectedIndex).Value, true);
-                }
-
-            } while (keyPressed != ConsoleKey.Enter);
-
-            ////Console.SetCursorPosition(0, Console.WindowHeight - 1);
-            ////Console.SetCursorPosition(0, 2);
-            Console.SetCursorPosition(0, menuStartRow + options.Count);
-
-            Console.CursorVisible = true;
-            return options.ElementAt(selectedIndex).Key;
-        }
-
-        private static void DrawMenuItem(int index, string text, bool isSelected)
-        {
-            // Clear the line first
-            Console.Write(new string(' ', Console.WindowWidth - 1));
-            Console.SetCursorPosition(0, Console.CursorTop);
-
-            if (isSelected)
-            {
-                Console.BackgroundColor = ConsoleColor.Gray;
-                Console.ForegroundColor = ConsoleColor.Black;
-                Console.WriteLine($"> {text}");
-                Console.ResetColor();
-            }
-            else
-            {
-                Console.WriteLine($"  {text}");
-            }
-        }
-
-
         public static bool Confirmation(string confirmationMessage)
         {
             DisplayConsoleMsg(confirmationMessage, ConsoleMessageType.Confirmation);
@@ -319,16 +226,20 @@ namespace EfDbTool
             if (Console.IsInputRedirected)
             {
                 input = Console.ReadLine();
-                if (string.IsNullOrEmpty(input)) {
+                if (string.IsNullOrEmpty(input))
+                {
                     Console.WriteLine("No input received. Defaulting to 'n'.");
                     return false;
                 }
-            } else {
+            }
+            else
+            {
                 input = Console.ReadLine();
             }
 
             input = input?.Trim().ToLower();
-            while (input != "y" && input != "n") {
+            while (input != "y" && input != "n")
+            {
                 Console.WriteLine("Please enter 'y' or 'n'");
                 input = Console.ReadLine()?.Trim().ToLower();
             }
@@ -368,18 +279,20 @@ namespace EfDbTool
             return value;
         }
 
-        private static string? GetConnectionString(string strKey)
+        private static string? GetConnectionString(string key)
         {
             if (_config == null)
             {
                 return null;
             }
 
-            if (_config.ConnectionStrings.ConnectionStrings[strKey] == null) {
-                return null;
+            var value = _config.ConnectionStrings.ConnectionStrings[key];
+            if (string.IsNullOrEmpty(value?.ConnectionString) && _parentConfig != null)
+            {
+                value = _parentConfig.ConnectionStrings.ConnectionStrings[key];
             }
 
-            return _config.ConnectionStrings.ConnectionStrings[strKey].ConnectionString;
+            return value?.ConnectionString;
         }
     }
 }

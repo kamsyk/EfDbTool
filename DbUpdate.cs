@@ -74,7 +74,6 @@ namespace EfDbTool
             {
                 DbControl.HandleError(ex);
                 return false;
-
             }
         }
     }

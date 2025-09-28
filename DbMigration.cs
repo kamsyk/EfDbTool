@@ -9,7 +9,7 @@ namespace EfDbTool
         {
             DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
 
-            return  CreateMigration(DbModelDirectory, isSilentMode);
+            return CreateMigration(DbModelDirectory, isSilentMode);
         }
 
         private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode)
@@ -124,18 +124,15 @@ namespace EfDbTool
                 bool isDeleteBlankMigration = isSilentMode;
                 if (!isDeleteBlankMigration)
                 {
-                    string strMsg = "DB Migration {strMigrationName} is blank and does not contain any DB Changes. Would you like to remove it? ( y/n )";
+                    string strMsg = $"DB Migration '{strMigrationName}' is blank and does not contain any DB Changes. Would you like to remove it?";
                     Dictionary<string, string> optionw = new Dictionary<string, string>
                     {
                         { YesKey.ToString(), "Yes" },
                         { NoKey.ToString(), "No" },
                     };
-                    var result = ShowMenu(strMsg, optionw);
+                    var result = ConsoleMenu.ShowMenu(strMsg, optionw);
 
                     isDeleteBlankMigration = result == YesKey.ToString();
-
-                    //Console.WriteLine();
-                    //isDeleteBlankMigration = Confirmation("DB Migration {strMigrationName} is blank and does not contain any DB Changes. Would you like to remove it? ( y/n )");
                 }
 
                 if (isDeleteBlankMigration)
