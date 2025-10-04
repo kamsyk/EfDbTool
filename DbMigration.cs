@@ -9,7 +9,7 @@ namespace EfDbTool
         {
             DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
 
-            return CreateMigration(DbModelDirectory, isSilentMode);
+            return CreateMigration(MigrationProjectDirectory, isSilentMode);
         }
 
         private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode)
@@ -18,7 +18,7 @@ namespace EfDbTool
             {
                 string migrationFileName = $"{MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
                 string command = $"ef migrations add {migrationFileName}";
-                string arguments = $"--output-dir {MigrationProjectDirectory}\\Migrations";  ////D:\\Develop\\CSharpProjects\\BetPortal\\MsSqlServerMigrationUpdate\\Migrations"; // $"--verbose";
+                string arguments = $"--output-dir {MigrationProjectDirectory}\\Migrations";
 
                 // Create process start info
                 ProcessStartInfo psi = new ProcessStartInfo
@@ -29,7 +29,7 @@ namespace EfDbTool
                     RedirectStandardError = true,
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    WorkingDirectory = MigrationProjectDirectory,
+                    WorkingDirectory = projectDirectoryPath,
                 };
 
                 DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);

@@ -10,7 +10,6 @@ namespace EfDbTool
         public const ConsoleKey NoKey = ConsoleKey.N;
 
         private const string ConfigUpdateDbMsSqlConnectionString = "UpdateDbMsSqlConnectionString";
-        private const string ConfigDbModelDirectory = "DbModelDirectory";
         private const string ConfigMigrationFileName = "MigrationFieName";
         private const string ConfigMigrationProjectDirectory = "MigrationProjectDirectory";
 
@@ -35,8 +34,6 @@ namespace EfDbTool
         }
 
         public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
-
-        public static string? DbModelDirectory => GetAppConfigValue(ConfigDbModelDirectory);
         public static string? MigrationProjectDirectory => GetAppConfigValue(ConfigMigrationProjectDirectory);
         public static string? UpdateDbMsSqlConnectionString => GetConnectionString(ConfigUpdateDbMsSqlConnectionString);
         public static void DisplayConsoleMsg(string consoleMsg, ConsoleMessageType consoleMessageType)
