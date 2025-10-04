@@ -16,7 +16,7 @@ namespace EfDbTool
         {
             try
             {
-                string migrationFileName = $"{MigrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
+                string migrationFileName = MigrationFileName ?? $"Migration";
                 string command = $"ef migrations add {migrationFileName}";
                 string arguments = $"--output-dir {MigrationProjectDirectory}\\Migrations";
 
