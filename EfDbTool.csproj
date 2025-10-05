@@ -20,10 +20,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="App.BetPortal.config">
+    <None Update="App.BetPortal.MySql.Development.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="App.BetPortal.Development.config">
+    <None Update="App.BetPortal.MySql.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="App.BetPortal.MsSql.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="App.BetPortal.MsSql.Development.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

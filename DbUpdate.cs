@@ -5,11 +5,11 @@ namespace EfDbTool
 {
     internal class DbUpdate
     {
-        public static bool UpdateDb(string? updateDbMsSqlConnectionString, bool isSilentMode)
+        public static bool UpdateDb(string? updateDbConnectionString, bool isSilentMode)
         {
             try
             {
-                if (string.IsNullOrEmpty(updateDbMsSqlConnectionString))
+                if (string.IsNullOrEmpty(updateDbConnectionString))
                 {
                     HandleError(new Exception($"Update DB Connection string was not found"));
                 }

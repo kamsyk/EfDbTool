@@ -9,14 +9,15 @@ namespace EfDbTool
         {
             DisplayConsoleMsg("Create Migrations for Development MsSql ...", ConsoleMessageType.Info);
 
-            return CreateMigration(MigrationProjectDirectory, isSilentMode);
+            return CreateMigration(isSilentMode);
         }
 
-        private static bool CreateMigration(string? projectDirectoryPath, bool isSilentMode)
+        private static bool CreateMigration(bool isSilentMode)
         {
             try
             {
                 string migrationFileName = MigrationFileName ?? $"Migration";
+                migrationFileName = $"{migrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
                 string command = $"ef migrations add {migrationFileName}";
                 string arguments = $"--output-dir {MigrationProjectDirectory}\\Migrations";
 
@@ -29,7 +30,7 @@ namespace EfDbTool
                     RedirectStandardError = true,
                     UseShellExecute = false,
                     CreateNoWindow = true,
-                    WorkingDirectory = projectDirectoryPath,
+                    WorkingDirectory = MigrationProjectDirectory,
                 };
 
                 DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
@@ -66,10 +67,10 @@ namespace EfDbTool
                     // Output exit code
                     if (process.ExitCode == 0)
                     {
-                        if (projectDirectoryPath != null)
+                        if (MigrationProjectDirectory != null)
                         {
                             string strMigrationName = migrationFileName;
-                            string migrationFolder = Path.Combine(projectDirectoryPath, "Migrations");
+                            string migrationFolder = Path.Combine(MigrationProjectDirectory, "Migrations");
                             CheckMigrationFile(strMigrationName, migrationFolder, isSilentMode);
                             return true;
                         }

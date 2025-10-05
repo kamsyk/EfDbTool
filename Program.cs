@@ -1,9 +1,10 @@
-﻿var environmentName = "BetPortal.Development";
+﻿var environmentName = "BetPortal.MsSql.Development";
+////var environmentName = "BetPortal.MySql.Development";
 string? parentEnvironmentName = null;
 
 if (environmentName.Contains('.'))
 {
-    parentEnvironmentName = environmentName.Split('.')[0];
+    parentEnvironmentName = environmentName.Substring(0, environmentName.LastIndexOf('.'));
 }
 
 EfDbTool.DbControl.Run(environmentName, parentEnvironmentName);
