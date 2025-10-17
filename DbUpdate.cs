@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Text.RegularExpressions;
 using static EfDbTool.DbControl;
 
 namespace EfDbTool
@@ -16,6 +17,10 @@ namespace EfDbTool
 
                 string command = $"ef database update";
                 string arguments = string.Empty;
+                if (!string.IsNullOrEmpty(UpdateDbConnectionString))
+                {
+                    arguments += $" --connection \"{UpdateDbConnectionString}\"";
+                }
 
                 // Create process start info
                 ProcessStartInfo psi = new ProcessStartInfo
@@ -30,7 +35,8 @@ namespace EfDbTool
                 };
 
                 DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
-                DisplayConsoleMsg($"Running command: {psi.FileName} {psi.Arguments}", ConsoleMessageType.Info);
+                var displayArguments = Regex.Replace(psi.Arguments, @"--connection ""[^""]+""", "--connection \"***\"");
+                DisplayConsoleMsg($"Running command: {psi.FileName} {displayArguments}", ConsoleMessageType.Info);
 
                 using (Process process = new Process())
                 {
