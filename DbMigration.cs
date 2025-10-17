@@ -104,6 +104,11 @@ namespace EfDbTool
                 return;
             }
 
+            var header = "#pragma warning disable SA1413 // Use trailing comma in multi-line initializers";
+            Utils.FileHelpers.PrependLine(migrationFilePath, header);
+            header = "#pragma warning disable SA1137 // ElementsShouldHaveTheSameIndentation";
+            Utils.FileHelpers.PrependLine(migrationFilePath, header);
+
             string fileContent = File.ReadAllText(migrationFilePath);
 
             // Check Ups

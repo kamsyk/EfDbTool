@@ -1,5 +1,32 @@
-﻿var environmentName = "BetPortal.MsSql.Development";
-////var environmentName = "BetPortal.MySql.Development";
+﻿using EfDbTool;
+
+const string msSqlEnv = "BetPortal.MsSql.Development";
+const string mySqlEnv = "BetPortal.MySql.Development";
+const ConsoleKey msSqlKey = ConsoleKey.S;
+const ConsoleKey mySqlKey = ConsoleKey.M;
+const ConsoleKey quitKey = ConsoleKey.Q;
+
+string strMsg = $"Select the database type to use:";
+Dictionary<string, string> optionw = new Dictionary<string, string>
+                    {
+                        { msSqlKey.ToString(), "MsSQL" },
+                        { mySqlKey.ToString(), "MySQL" },
+                    };
+var result = ConsoleMenu.ShowMenu(strMsg, optionw);
+
+var environmentName = result switch
+{
+    var r when r == msSqlKey.ToString() => msSqlEnv,
+    var r when r == mySqlKey.ToString() => mySqlEnv,
+    var e when e == quitKey.ToString() => null,
+    _ => throw new InvalidOperationException("Invalid selection"),
+};
+
+if (environmentName == null)
+{
+    Environment.Exit(0);
+}
+
 string? parentEnvironmentName = null;
 
 if (environmentName.Contains('.'))
