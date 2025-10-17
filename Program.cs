@@ -7,12 +7,13 @@ const ConsoleKey mySqlKey = ConsoleKey.M;
 const ConsoleKey quitKey = ConsoleKey.Q;
 
 string strMsg = $"Select the database type to use:";
-Dictionary<string, string> optionw = new Dictionary<string, string>
+Dictionary<string, string> options = new Dictionary<string, string>
                     {
                         { msSqlKey.ToString(), "MsSQL" },
                         { mySqlKey.ToString(), "MySQL" },
+                        { quitKey.ToString(), "Exit" },
                     };
-var result = ConsoleMenu.ShowMenu(strMsg, optionw);
+var result = ConsoleMenu.ShowMenu(strMsg, options);
 
 var environmentName = result switch
 {

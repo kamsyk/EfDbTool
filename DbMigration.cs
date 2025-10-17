@@ -131,12 +131,12 @@ namespace EfDbTool
                 if (!isDeleteBlankMigration)
                 {
                     string strMsg = $"DB Migration '{strMigrationName}' is blank and does not contain any DB Changes. Would you like to remove it?";
-                    Dictionary<string, string> optionw = new Dictionary<string, string>
+                    Dictionary<string, string> options = new Dictionary<string, string>
                     {
                         { YesKey.ToString(), "Yes" },
                         { NoKey.ToString(), "No" },
                     };
-                    var result = ConsoleMenu.ShowMenu(strMsg, optionw);
+                    var result = ConsoleMenu.ShowMenu(strMsg, options);
 
                     isDeleteBlankMigration = result == YesKey.ToString();
                 }
