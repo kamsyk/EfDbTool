@@ -1,5 +1,34 @@
 ﻿using EfDbTool;
 
+if (args.Length > 1)
+{
+    Console.WriteLine($"Arguments passed: {string.Join(", ", args)}");
+
+    var environmentNameParam = args[0];
+    var actionParam = args[1];
+    DbControl.ActionType actionType = actionParam.ToLower() switch
+    {
+        "migrations" => DbControl.ActionType.Migration,
+        "update" => DbControl.ActionType.Update,
+        _ => DbControl.ActionType.None,
+    };
+
+    string? parentEnvironmentNameParam = null;
+    if (environmentNameParam.Contains('.'))
+    {
+        parentEnvironmentNameParam = environmentNameParam.Substring(0, environmentNameParam.LastIndexOf('.'));
+        EfDbTool.DbControl.Run(environmentNameParam, parentEnvironmentNameParam, actionType, true);
+    }
+    else
+    {
+        Console.WriteLine("Parent environment name could not be determined from the environment name.");
+    }
+
+    Console.WriteLine("Press any case to close the window");
+    Console.Read();
+    Environment.Exit(0);
+}
+
 const string msSqlEnv = "BetPortal.MsSql.Development";
 const string mySqlEnv = "BetPortal.MySql.Development";
 const ConsoleKey msSqlKey = ConsoleKey.S;

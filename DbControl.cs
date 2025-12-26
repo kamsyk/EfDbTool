@@ -33,6 +33,13 @@ namespace EfDbTool
             Output,
         }
 
+        public enum ActionType
+        {
+            Migration,
+            Update,
+            None,
+        }
+
         public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
         public static string? MigrationProjectDirectory => GetAppConfigValue(ConfigMigrationProjectDirectory);
         public static string? UpdateDbConnectionString => GetConnectionString(ConfigUpdateDbConnectionString);
@@ -66,13 +73,24 @@ namespace EfDbTool
             }
         }
 
-        public static void Run(string environmentName, string? parentEnvironmentName = null, bool isSilentMode = false)
+        public static void Run(string environmentName, string? parentEnvironmentName = null, ActionType actionType = ActionType.None, bool isSilentMode = false)
         {
             _config = GetConfigFile(environmentName);
 
             if (!string.IsNullOrEmpty(parentEnvironmentName))
             {
                 _parentConfig = GetConfigFile(parentEnvironmentName);
+            }
+
+            if (actionType == ActionType.Migration)
+            {
+                DbMigration.CreateMigrations(isSilentMode);
+                return;
+            }
+            else if (actionType == ActionType.Update)
+            {
+                DbUpdate.UpdateDb(UpdateDbConnectionString, isSilentMode);
+                return;
             }
 
             var options = new Dictionary<string, string>
@@ -104,115 +122,6 @@ namespace EfDbTool
                     break;
             }
         }
-
-        /*public static string ShowMenu(string message, Dictionary<string, string> options)
-        {
-            int selectedIndex = 0;
-            ConsoleKey key;
-
-            do
-            {
-                Console.Clear();
-                DisplayConsoleMsg(message, ConsoleMessageType.Info);
-                string strMsg = $"Use Up/Down arrows to navigate and Enter to select an option or enter{Environment.NewLine}"
-                    + $"       '{MigrationKey}' for DB Migration or{Environment.NewLine}"
-                    + $"       '{UpdateKey}' for DB Update or{Environment.NewLine}"
-                    + $"       '{ExitKey}' for Exit :";
-                DisplayConsoleMsg(strMsg, ConsoleMessageType.Confirmation);
-
-                for (int i = 0; i < options.Count; i++)
-                {
-                    if (i == selectedIndex)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"> {options.ElementAt(i).Value}");
-                        Console.ResetColor();
-                    }
-                    else
-                    {
-                        Console.WriteLine($"  {options.ElementAt(i).Value}");
-                    }
-                }
-
-                key = Console.ReadKey(true).Key;
-
-                if (key == ConsoleKey.UpArrow)
-                {
-                    selectedIndex = (selectedIndex == 0) ? options.Count - 1 : selectedIndex - 1;
-                }
-                else if (key == ConsoleKey.DownArrow)
-                {
-                    selectedIndex = (selectedIndex == options.Count - 1) ? 0 : selectedIndex + 1;
-                }
-            }
-            while (key != ConsoleKey.Enter && key != MigrationKey && key != UpdateKey && key != ExitKey);
-
-            if (key == MigrationKey || key == UpdateKey || key == ExitKey)
-            {
-                return key.ToString();
-            }
-
-            return options.ElementAt(selectedIndex).Key;
-        }*/
-
-        /*public static string ShowMenu(string message, Dictionary<string, string> options)
-        {
-            int selectedIndex = 0;
-            ConsoleKey key;
-
-            // Clear console only once at the beginning
-            ////Console.Clear();
-
-            // Display static content once
-            DisplayConsoleMsg(message, ConsoleMessageType.Confirmation);
-
-            // Store the cursor position where menu options start
-            int menuStartTop = Console.CursorTop;
-
-            do
-            {
-                // Move cursor back to menu start position
-                Console.SetCursorPosition(0, menuStartTop);
-
-                // Display menu options
-                for (int i = 0; i < options.Count; i++)
-                {
-                    // Clear the current line
-                    Console.Write(new string(' ', Console.WindowWidth - 1));
-                    Console.SetCursorPosition(0, Console.CursorTop);
-
-                    if (i == selectedIndex)
-                    {
-                        Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine($"> {options.ElementAt(i).Value}");
-                        Console.ResetColor();
-                    }
-                    else
-                    {
-                        Console.WriteLine($"  {options.ElementAt(i).Value}");
-                    }
-                }
-
-                key = Console.ReadKey(true).Key;
-
-                if (key == ConsoleKey.UpArrow)
-                {
-                    selectedIndex = (selectedIndex == 0) ? options.Count - 1 : selectedIndex - 1;
-                }
-                else if (key == ConsoleKey.DownArrow)
-                {
-                    selectedIndex = (selectedIndex == options.Count - 1) ? 0 : selectedIndex + 1;
-                }
-            }
-            while (key != ConsoleKey.Enter && key != MigrationKey && key != UpdateKey && key != ExitKey);
-
-            if (key == MigrationKey || key == UpdateKey || key == ExitKey)
-            {
-                return key.ToString();
-            }
-
-            return options.ElementAt(selectedIndex).Key;
-        }*/
 
         public static bool Confirmation(string confirmationMessage)
         {
