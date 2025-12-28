@@ -16,6 +16,8 @@ namespace EfDbTool
         {
             try
             {
+                CopyFiles();
+
                 string migrationFileName = MigrationFileName ?? $"Migration";
                 migrationFileName = $"{migrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
                 string command = $"ef migrations add {migrationFileName}";
@@ -154,6 +156,11 @@ namespace EfDbTool
                     DisplayConsoleMsg($"{migrationFilePath} was deleted because (it was blank, it did not contain any migration data).", ConsoleMessageType.Info);
                 }
             }
+        }
+
+        private static void CopyFiles()
+        {
+
         }
     }
 }
