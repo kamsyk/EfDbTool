@@ -1,8 +1,7 @@
 {
   "profiles": {
     "EfDbTool": {
-      "commandName": "Project",
-      "commandLineArgs": "BetPortal.MsSql.Development Update"
+      "commandName": "Project"
     }
   }
 }

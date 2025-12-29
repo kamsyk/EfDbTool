@@ -12,6 +12,7 @@ namespace EfDbTool
         private const string ConfigUpdateDbConnectionString = "UpdateDbConnectionString";
         private const string ConfigMigrationFileName = "MigrationFieName";
         private const string ConfigMigrationProjectDirectory = "MigrationProjectDirectory";
+        private const string ConfigDbLayerDirectory = "DbLayerDirectory";
 
         private const string ConsoleInfoPrefix = "[INFO]";
         private const string ConsoleErrorPrefix = "[ERROR]";
@@ -42,6 +43,7 @@ namespace EfDbTool
 
         public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
         public static string? MigrationProjectDirectory => GetAppConfigValue(ConfigMigrationProjectDirectory);
+        public static string? DbLayerDirectory => GetAppConfigValue(ConfigDbLayerDirectory);
         public static string? UpdateDbConnectionString => GetConnectionString(ConfigUpdateDbConnectionString);
         public static void DisplayConsoleMsg(string consoleMsg, ConsoleMessageType consoleMessageType)
         {

@@ -56,5 +56,65 @@ namespace EfDbTool.Utils
                 }
             }
         }
+
+        public static IEnumerable<string> FindFilesContaining(
+            string rootDirectory,
+            string searchText,
+            string searchPattern = "*.*",
+            StringComparison comparison = StringComparison.OrdinalIgnoreCase)
+        {
+            if (rootDirectory is null)
+            {
+                throw new ArgumentNullException(nameof(rootDirectory));
+            }
+
+            if (searchText is null)
+            {
+                throw new ArgumentNullException(nameof(searchText));
+            }
+
+            foreach (string filePath in Directory.EnumerateFiles(rootDirectory, searchPattern, SearchOption.AllDirectories))
+            {
+                string fileContent;
+                try
+                {
+                    fileContent = File.ReadAllText(filePath);
+                }
+                catch (IOException)
+                {
+                    continue;
+                }
+
+                if (fileContent.IndexOf(searchText, comparison) >= 0)
+                {
+                    yield return filePath;
+                }
+            }
+        }
+
+        public static void ReplaceLine(string filePath, Func<string, bool> predicate, string newLine)
+        {
+            if (!File.Exists(filePath))
+            {
+                throw new FileNotFoundException("File not found.", filePath);
+            }
+
+            string[] lines = File.ReadAllLines(filePath);
+            bool changed = false;
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (predicate(lines[i]))
+                {
+                    lines[i] = newLine;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                File.WriteAllLines(filePath, lines);
+            }
+        }
     }
 }

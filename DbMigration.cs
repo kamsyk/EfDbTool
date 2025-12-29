@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using EfDbTool.Utils;
+using System.Diagnostics;
 using static EfDbTool.DbControl;
 
 namespace EfDbTool
@@ -160,7 +161,39 @@ namespace EfDbTool
 
         private static void CopyFiles()
         {
+            if (DbControl.DbLayerDirectory != null && DbControl.MigrationProjectDirectory != null)
+            {
+                FileHelpers.FindFilesContaining(DbControl.DbLayerDirectory, "DbContext(", searchPattern: "*.cs").ToList().ForEach(file =>
+                {
+                    string fileName = Path.GetFileName(file);
+                    string destFilePath = Path.Combine(DbControl.MigrationProjectDirectory, fileName);
+                    File.Copy(file, destFilePath, true);
 
+                    var namespaceName = MigrationProjectDirectory.Split(Path.DirectorySeparatorChar).LastOrDefault();
+                    if (string.IsNullOrEmpty(namespaceName))
+                    {
+                        throw new Exception("Namespace name could not be determined from MigrationProjectDirectory.");
+                    }
+
+                    FileHelpers.ReplaceLine(
+                            destFilePath,
+                            line => line.StartsWith(
+                                "namespace ", StringComparison.Ordinal), $"namespace {namespaceName}");
+                });
+
+                string targetFolder = Path.Combine(DbControl.MigrationProjectDirectory, "ModelConfigurations");
+                if (!Directory.Exists(targetFolder))
+                {
+                    Directory.CreateDirectory(targetFolder);
+                }
+
+                FileHelpers.FindFilesContaining(DbControl.DbLayerDirectory, "IEntityTypeConfiguration<", searchPattern: "*.cs").ToList().ForEach(file =>
+                {
+                    string fileName = Path.GetFileName(file);
+                    string destFilePath = Path.Combine(targetFolder, fileName);
+                    File.Copy(file, destFilePath, true);
+                });
+            }
         }
     }
 }
