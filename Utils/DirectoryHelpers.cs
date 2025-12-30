@@ -41,5 +41,34 @@ namespace EfDbTool.Utils
                 CopyDirectory(subDirPath, destSubDirPath, overwrite);
             }
         }
+
+        public static void DeleteDirectoryContents(string directoryPath, bool recursive = true)
+        {
+            if (string.IsNullOrEmpty(directoryPath))
+            {
+                throw new ArgumentNullException(nameof(directoryPath));
+            }
+
+            if (!Directory.Exists(directoryPath))
+            {
+                return;
+            }
+
+            // Delete files
+            foreach (string filePath in Directory.GetFiles(directoryPath))
+            {
+                File.SetAttributes(filePath, FileAttributes.Normal);
+                File.Delete(filePath);
+            }
+
+            // Delete subdirectories
+            if (recursive)
+            {
+                foreach (string subDir in Directory.GetDirectories(directoryPath))
+                {
+                    Directory.Delete(subDir, true);
+                }
+            }
+        }
     }
 }

@@ -182,7 +182,11 @@ namespace EfDbTool
                 });
 
                 string targetFolder = Path.Combine(DbControl.MigrationProjectDirectory, "ModelConfigurations");
-                if (!Directory.Exists(targetFolder))
+                if (Directory.Exists(targetFolder))
+                {
+                    DirectoryHelpers.DeleteDirectoryContents(targetFolder, true);
+                }
+                else
                 {
                     Directory.CreateDirectory(targetFolder);
                 }
