@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using static EfDbTool.DbControl;
 
 namespace EfDbTool
@@ -11,95 +9,107 @@ namespace EfDbTool
     {
         public static string ShowMenu(string prompt, Dictionary<string, string> options)
         {
+            ArgumentNullException.ThrowIfNull(options);
+            if (options.Count == 0)
+            {
+                throw new ArgumentException("The menu must contain at least one option.", nameof(options));
+            }
+
+            var menuItems = options.ToArray();
             int selectedIndex = 0;
-            int previousSelectedIndex = -1;
-            ConsoleKey keyPressed;
+            bool cursorVisible = !OperatingSystem.IsWindows() || Console.CursorVisible;
+            ConsoleColor foregroundColor = Console.ForegroundColor;
+            ConsoleColor backgroundColor = Console.BackgroundColor;
 
-            Console.CursorVisible = false;
-
-            Console.WriteLine();
-
-            // Initial display
-            DisplayConsoleMsg(prompt + " ( Use ↑↓ arrow keys to navigate and Enter to select or press key )", ConsoleMessageType.Confirmation);
-
-            int menuStartRow = Console.CursorTop;
-
-            // Display all options initially
-            for (int i = 0; i < options.Count; i++)
+            try
             {
-                DrawMenuItem(i, GetMenuItemText(options.ElementAt(i)), i == selectedIndex);
-            }
+                Console.CursorVisible = false;
+                Console.WriteLine();
+                DisplayConsoleMsg(prompt + " ( Use ↑↓ arrow keys to navigate and Enter to select, or press an option key )", ConsoleMessageType.Confirmation);
 
-            do
-            {
-                ConsoleKeyInfo keyInfo = Console.ReadKey(true);
-                keyPressed = keyInfo.Key;
-
-                previousSelectedIndex = selectedIndex;
-
-                // Handle navigation
-                switch (keyPressed)
+                // Reserve the rows before recording their position, since newlines can scroll the terminal.
+                for (int i = 0; i < menuItems.Length; i++)
                 {
-                    case ConsoleKey.UpArrow:
-                        selectedIndex = selectedIndex == 0 ? options.Count - 1 : selectedIndex - 1;
-                        break;
-
-                    case ConsoleKey.DownArrow:
-                        selectedIndex = selectedIndex == options.Count - 1 ? 0 : selectedIndex + 1;
-                        break;
-
-                    case ConsoleKey.Enter:
-                        break;
-
-                    default:
-                        continue;
+                    Console.WriteLine();
                 }
 
-                // Only redraw if selection changed
-                if (previousSelectedIndex != selectedIndex && keyPressed != ConsoleKey.Enter)
+                int menuStartRow = Console.CursorTop - menuItems.Length;
+                for (int i = 0; i < menuItems.Length; i++)
                 {
-                    // Redraw the previously selected item (unselected)
-                    Console.SetCursorPosition(0, menuStartRow + previousSelectedIndex);
-                    DrawMenuItem(previousSelectedIndex, GetMenuItemText(options.ElementAt(previousSelectedIndex)), false);
+                    Console.SetCursorPosition(0, menuStartRow + i);
+                    DrawMenuItem(GetMenuItemText(menuItems[i]), i == selectedIndex);
+                }
 
-                    // Redraw the newly selected item (selected)
-                    Console.SetCursorPosition(0, menuStartRow + selectedIndex);
-                    DrawMenuItem(selectedIndex, GetMenuItemText(options.ElementAt(selectedIndex)), true);
+                while (true)
+                {
+                    ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
+                    int previousSelectedIndex = selectedIndex;
+                    string? result = null;
+
+                    switch (keyInfo.Key)
+                    {
+                        case ConsoleKey.UpArrow:
+                            selectedIndex = selectedIndex == 0 ? menuItems.Length - 1 : selectedIndex - 1;
+                            break;
+
+                        case ConsoleKey.DownArrow:
+                            selectedIndex = selectedIndex == menuItems.Length - 1 ? 0 : selectedIndex + 1;
+                            break;
+
+                        case ConsoleKey.Enter:
+                            result = menuItems[selectedIndex].Key;
+                            break;
+
+                        default:
+                            result = menuItems.FirstOrDefault(item =>
+                                string.Equals(item.Key, keyInfo.KeyChar.ToString(), StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(item.Key, keyInfo.Key.ToString(), StringComparison.OrdinalIgnoreCase)).Key;
+                            break;
+                    }
+
+                    if (result != null)
+                    {
+                        Console.SetCursorPosition(0, menuStartRow + menuItems.Length);
+                        return result;
+                    }
+
+                    if (previousSelectedIndex != selectedIndex)
+                    {
+                        Console.SetCursorPosition(0, menuStartRow + previousSelectedIndex);
+                        DrawMenuItem(GetMenuItemText(menuItems[previousSelectedIndex]), false);
+                        Console.SetCursorPosition(0, menuStartRow + selectedIndex);
+                        DrawMenuItem(GetMenuItemText(menuItems[selectedIndex]), true);
+                    }
                 }
             }
-            while (keyPressed != ConsoleKey.Enter && !options.ContainsKey(keyPressed.ToString()));
-
-            Console.SetCursorPosition(0, menuStartRow + options.Count);
-
-            Console.CursorVisible = true;
-
-            if (keyPressed == ConsoleKey.Enter)
+            finally
             {
-                return options.ElementAt(selectedIndex).Key;
-            }
-            else
-            {
-                return keyPressed.ToString();
+                Console.ForegroundColor = foregroundColor;
+                Console.BackgroundColor = backgroundColor;
+                Console.CursorVisible = cursorVisible;
             }
         }
 
-        private static void DrawMenuItem(int index, string text, bool isSelected)
+        private static void DrawMenuItem(string text, bool isSelected)
         {
-            // Clear the line first
-            Console.Write(new string(' ', Console.WindowWidth - 1));
-            Console.SetCursorPosition(0, Console.CursorTop);
+            int width = Math.Max(0, Console.WindowWidth - 1);
+            string line = $"{(isSelected ? "> " : "  ")}{text}";
+            if (line.Length > width)
+            {
+                line = line.Substring(0, width);
+            }
 
+            ConsoleColor foregroundColor = Console.ForegroundColor;
+            ConsoleColor backgroundColor = Console.BackgroundColor;
             if (isSelected)
             {
                 Console.BackgroundColor = ConsoleColor.Gray;
                 Console.ForegroundColor = ConsoleColor.Black;
-                Console.WriteLine($"> {text}");
-                Console.ResetColor();
             }
-            else
-            {
-                Console.WriteLine($"  {text}");
-            }
+
+            Console.Write(line.PadRight(width));
+            Console.ForegroundColor = foregroundColor;
+            Console.BackgroundColor = backgroundColor;
         }
 
         private static string GetMenuItemText(KeyValuePair<string, string> item)
