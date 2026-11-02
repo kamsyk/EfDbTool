@@ -1,5 +1,4 @@
 ﻿using EfDbTool.Utils;
-using System.Diagnostics;
 using static EfDbTool.DbControl;
 
 namespace EfDbTool
@@ -21,63 +20,22 @@ namespace EfDbTool
 
                 string migrationFileName = MigrationFileName ?? $"Migration";
                 migrationFileName = $"{migrationFileName}{DateTime.Now.ToString("yyyyMMddHHmmss")}";
-                string command = $"ef migrations add {migrationFileName}";
-                string arguments = $"--output-dir {MigrationProjectDirectory}\\Migrations";
-
-                // Create process start info
-                ProcessStartInfo psi = new ProcessStartInfo
+                int exitCode = ProcessHelpers.RunEfCommand(
+                    MigrationProjectDirectory,
+                    new[] { "ef", "migrations", "add", migrationFileName, "--output-dir", $"{MigrationProjectDirectory}\\Migrations" });
+                if (exitCode != 0)
                 {
-                    FileName = "dotnet",
-                    Arguments = $"{command} {arguments}",
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WorkingDirectory = MigrationProjectDirectory,
-                };
+                    throw new InvalidOperationException(
+                        $"DB Migration failed. 'dotnet ef migrations add' exited with code {exitCode}. " +
+                        $"Working directory: {MigrationProjectDirectory}. See the command output above for error details.");
+                }
 
-                DisplayConsoleMsg($"Working Directory: {psi.WorkingDirectory}", ConsoleMessageType.Info);
-                DisplayConsoleMsg($"Running command: {psi.FileName} {psi.Arguments}", ConsoleMessageType.Info);
-
-                // Start the process
-                using (Process process = new Process())
+                if (MigrationProjectDirectory != null)
                 {
-                    process.StartInfo = psi;
-                    process.OutputDataReceived += (sender, e) =>
-                    {
-                        if (!string.IsNullOrEmpty(e.Data))
-                        {
-                            DisplayConsoleMsg(e.Data, ConsoleMessageType.Output);
-                        }
-                    };
-
-                    process.ErrorDataReceived += (sender, e) =>
-                    {
-                        if (!string.IsNullOrEmpty(e.Data))
-                        {
-                            HandleError(new Exception($"[ERROR] {e.Data}"));
-                        }
-                    };
-
-                    // Start process and begin asynchronous read operations on output streams
-                    process.Start();
-                    process.BeginOutputReadLine();
-                    process.BeginErrorReadLine();
-
-                    // Wait for the process to exit
-                    process.WaitForExit();
-
-                    // Output exit code
-                    if (process.ExitCode == 0)
-                    {
-                        if (MigrationProjectDirectory != null)
-                        {
-                            string strMigrationName = migrationFileName;
-                            string migrationFolder = Path.Combine(MigrationProjectDirectory, "Migrations");
-                            CheckMigrationFile(strMigrationName, migrationFolder, isSilentMode);
-                            return true;
-                        }
-                    }
+                    string strMigrationName = migrationFileName;
+                    string migrationFolder = Path.Combine(MigrationProjectDirectory, "Migrations");
+                    CheckMigrationFile(strMigrationName, migrationFolder, isSilentMode);
+                    return true;
                 }
 
                 return false;
