@@ -22,7 +22,7 @@ namespace EfDbTool.Utils
                 startInfo.ArgumentList.Add(argument);
             }
 
-            startInfo.ArgumentList.Add("--verbose");
+            startInfo.ArgumentList.Add("--prefix-output");
 
             string Redact(string text)
             {
@@ -44,9 +44,10 @@ namespace EfDbTool.Utils
             {
                 if (!string.IsNullOrEmpty(text))
                 {
+                    var (message, type) = ParseEfOutput(text, messageType);
                     lock (outputLock)
                     {
-                        DisplayConsoleMsg(Redact(text), messageType);
+                        DisplayConsoleMsg(Redact(message), type);
                     }
                 }
             }
@@ -60,6 +61,30 @@ namespace EfDbTool.Utils
             process.WaitForExit();
 
             return process.ExitCode;
+        }
+
+        /// <summary>
+        /// Maps the severity prefix written by 'dotnet ef --prefix-output' to a console message type.
+        /// EF writes informational messages to stderr, so the stream alone does not indicate an error.
+        /// Lines without a known prefix keep the default type of their stream.
+        /// </summary>
+        private static (string Message, ConsoleMessageType Type) ParseEfOutput(string text, ConsoleMessageType defaultType)
+        {
+            int separatorIndex = text.IndexOf(':');
+            if (separatorIndex < 0)
+            {
+                return (text, defaultType);
+            }
+
+            string message = text.Substring(separatorIndex + 1).TrimStart();
+            return text.Substring(0, separatorIndex) switch
+            {
+                "error" => (message, ConsoleMessageType.Error),
+                "warn" => ($"Warning: {message}", ConsoleMessageType.Output),
+                "info" => (message, ConsoleMessageType.Info),
+                "data" or "verbose" => (message, ConsoleMessageType.Output),
+                _ => (text, defaultType),
+            };
         }
     }
 }
