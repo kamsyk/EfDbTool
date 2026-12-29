@@ -42,8 +42,8 @@ namespace EfDbTool
         }
 
         public static string? MigrationFileName => GetAppConfigValue(ConfigMigrationFileName);
-        public static string? MigrationProjectDirectory => GetAppConfigValue(ConfigMigrationProjectDirectory);
-        public static string? DbLayerDirectory => GetAppConfigValue(ConfigDbLayerDirectory);
+        public static string? MigrationProjectDirectory => GetAppConfigDirectory(ConfigMigrationProjectDirectory);
+        public static string? DbLayerDirectory => GetAppConfigDirectory(ConfigDbLayerDirectory);
         public static string? UpdateDbConnectionString => GetConnectionString(ConfigUpdateDbConnectionString);
         public static void DisplayConsoleMsg(string consoleMsg, ConsoleMessageType consoleMessageType)
         {
@@ -168,6 +168,52 @@ namespace EfDbTool
             var config = ConfigurationManager.OpenMappedExeConfiguration(map, ConfigurationUserLevel.None);
 
             return config;
+        }
+
+        /// <summary>
+        /// Gets a directory path from the config. Relative paths are resolved against
+        /// the directory of the config file that defines the value.
+        /// </summary>
+        private static string? GetAppConfigDirectory(string key)
+        {
+            var (value, sourceConfig) = GetAppConfigValueWithSource(key);
+            if (string.IsNullOrEmpty(value) || sourceConfig == null)
+            {
+                return value;
+            }
+
+            if (Path.IsPathRooted(value))
+            {
+                return value;
+            }
+
+            var configDirectory = Path.GetDirectoryName(sourceConfig.FilePath) ?? Directory.GetCurrentDirectory();
+            return Path.GetFullPath(Path.Combine(configDirectory, value));
+        }
+
+        private static (string? Value, Configuration? Source) GetAppConfigValueWithSource(string key)
+        {
+            if (_config == null)
+            {
+                return (null, null);
+            }
+
+            var value = _config.AppSettings.Settings[key]?.Value;
+            if (!string.IsNullOrEmpty(value))
+            {
+                return (value, _config);
+            }
+
+            if (_parentConfig != null)
+            {
+                value = _parentConfig.AppSettings.Settings[key]?.Value;
+                if (!string.IsNullOrEmpty(value))
+                {
+                    return (value, _parentConfig);
+                }
+            }
+
+            return (value, null);
         }
 
         private static string? GetAppConfigValue(string key)
